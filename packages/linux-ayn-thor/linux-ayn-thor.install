@@ -1,0 +1,41 @@
+post_install() {
+  cat <<EOF
+
+==> IMPORTANT: Firmware Package Required
+==>
+==> To ensure GPU, audio, and other hardware works properly on the AYN Thor,
+==> you MUST install the firmware-ayn-thor package:
+==>
+==>   # pacman -U firmware-ayn-thor-*.pkg.tar.xz
+==>
+==> The initramfs will automatically include the necessary firmware files
+==> via the 'ayn-thor-firmware' mkinitcpio hook.
+==>
+==> If you don't have the firmware package, you can extract firmware from
+==> the device's firmware partition or from a working Android installation.
+==>
+==> Required firmware files:
+==>   - /usr/lib/firmware/qcom/sm8550/ayn/thor/adsp.mbn
+==>   - /usr/lib/firmware/qcom/sm8550/ayn/thor/adsp_dtb.mbn
+==>   - /usr/lib/firmware/qcom/sm8550/ayn/cdsp.mbn
+==>   - /usr/lib/firmware/qcom/sm8550/ayn/cdsp_dtb.mbn
+==>   - /usr/lib/firmware/qcom/sm8550/ayn/a740_zap.mbn
+==>   - /usr/lib/firmware/qcom/a740_sqe.fw
+==>   - /usr/lib/firmware/qcom/gmu_gen70200.bin
+
+EOF
+}
+
+post_upgrade() {
+  post_install
+}
+
+post_remove() {
+  cat <<EOF
+
+==> The linux-ayn-thor kernel has been removed.
+==> You may want to remove the firmware configuration from /etc/mkinitcpio.conf
+==> if you're not using another AYN Thor kernel.
+
+EOF
+}

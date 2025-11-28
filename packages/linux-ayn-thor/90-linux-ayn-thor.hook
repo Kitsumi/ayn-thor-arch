@@ -1,0 +1,13 @@
+[Trigger]
+Type = File
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = boot/vmlinuz-linux-ayn-thor
+Target = usr/lib/modules/*/vmlinuz
+Target = usr/lib/initcpio/*
+
+[Action]
+Description = Updating linux-ayn-thor initcpios...
+When = PostTransaction
+Exec = /usr/bin/mkinitcpio -p linux-ayn-thor

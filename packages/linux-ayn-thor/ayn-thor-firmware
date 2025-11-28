@@ -1,0 +1,65 @@
+#!/usr/bin/bash
+# mkinitcpio hook to include AYN Thor firmware files
+# This is a build-time hook
+
+build() {
+    # Add firmware files needed for AYN Thor hardware
+    local firmware_files=(
+        # GPU firmware (Adreno 740)
+        /usr/lib/firmware/qcom/a740_sqe.fw
+        /usr/lib/firmware/qcom/gmu_gen70200.bin
+        /usr/lib/firmware/qcom/sm8550/ayn/a740_zap.mbn
+
+        # Audio DSP firmware
+        /usr/lib/firmware/qcom/sm8550/ayn/thor/adsp.mbn
+        /usr/lib/firmware/qcom/sm8550/ayn/thor/adsp_dtb.mbn
+        /usr/lib/firmware/qcom/sm8550/ayn/cdsp.mbn
+        /usr/lib/firmware/qcom/sm8550/ayn/cdsp_dtb.mbn
+
+        # Audio topology and speaker calibration
+        /usr/lib/firmware/qcom/sm8550/SM8550-APS-tplg.bin
+        /usr/lib/firmware/qcom/sm8550/ayn/thor/aw883xx_acf.bin
+
+        # VPU firmware
+        /usr/lib/firmware/qcom/vpu/vpu30_p4.mbn
+
+        # WiFi firmware (ath12k WCN7850)
+        /usr/lib/firmware/ath12k/WCN7850/hw2.0/amss.bin
+        /usr/lib/firmware/ath12k/WCN7850/hw2.0/m3.bin
+        /usr/lib/firmware/ath12k/WCN7850/hw2.0/board-2.bin
+        /usr/lib/firmware/ath12k/WCN7850/hw2.0/regdb.bin
+
+        # Bluetooth firmware
+        /usr/lib/firmware/qca/hmtbtfw20.tlv
+        /usr/lib/firmware/qca/hmnv20.bin
+    )
+
+    local file
+    for file in "${firmware_files[@]}"; do
+        if [[ -f "$file" ]]; then
+            add_file "$file"
+        else
+            warning "Firmware file not found: $file"
+        fi
+    done
+
+    # Create symlink for audio topology (kernel expects AYN-Odin2-tplg.bin)
+    if [[ -f "/usr/lib/firmware/qcom/sm8550/SM8550-APS-tplg.bin" ]]; then
+        add_symlink "/usr/lib/firmware/qcom/sm8550/AYN-Odin2-tplg.bin" "SM8550-APS-tplg.bin"
+    fi
+}
+
+help() {
+    cat <<HELPEOF
+This hook includes AYN Thor specific firmware files in the initramfs.
+
+These firmware files are required for:
+- GPU (Adreno 740)
+- Audio DSP (ADSP/CDSP)
+- Other Qualcomm SM8550 hardware
+
+The firmware files should be provided by the firmware-ayn-thor package.
+HELPEOF
+}
+
+# vim: set ft=sh ts=4 sw=4 et:

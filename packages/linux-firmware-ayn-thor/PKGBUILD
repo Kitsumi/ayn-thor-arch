@@ -1,0 +1,112 @@
+pkgname=linux-firmware-ayn-thor
+pkgver=1.0
+pkgrel=1
+pkgdesc='Firmware files for AYN Thor handheld (Snapdragon 8 Gen 2 / SM8550)'
+arch=('aarch64')
+url='https://github.com/ROCKNIX/distribution'
+license=('custom')
+provides=('linux-firmware-ayn-thor')
+conflicts=('linux-firmware-ayn-thor')
+options=(!strip)
+source=('rocknix-dist::git+https://github.com/ROCKNIX/distribution#branch=next')
+sha512sums=('SKIP')
+# This package bundles proprietary firmware extracted from ROCKNIX
+
+prepare() {
+  # Create directory structure
+  mkdir -p "${srcdir}/firmware"
+}
+
+package() {
+  local fw_base="${pkgdir}/usr/lib/firmware"
+  local rocknix_fw="${srcdir}/rocknix-dist/projects/ROCKNIX/devices/SM8550/filesystem/usr/lib/kernel-overlays/base/lib/firmware"
+
+  echo "Installing firmware files for AYN Thor..."
+
+  # Create directory structure
+  install -dm755 "${fw_base}/qcom/sm8550/ayn/thor"
+  install -dm755 "${fw_base}/qcom/sm8550/ayn"
+  install -dm755 "${fw_base}/qcom"
+  install -dm755 "${fw_base}/ath12k/WCN7850/hw2.0"
+
+  # Install Thor-specific firmware
+  echo "  → Installing Thor ADSP firmware..."
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/thor/adsp.mbn" \
+    "${fw_base}/qcom/sm8550/ayn/thor/"
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/thor/adsp_dtb.mbn" \
+    "${fw_base}/qcom/sm8550/ayn/thor/"
+
+  echo "  → Installing Thor speaker calibration..."
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/thor/aw883xx_acf.bin" \
+    "${fw_base}/qcom/sm8550/ayn/thor/"
+
+  echo "  → Installing Thor ADSP configuration..."
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/thor/adspr.jsn" \
+    "${fw_base}/qcom/sm8550/ayn/thor/"
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/thor/adsps.jsn" \
+    "${fw_base}/qcom/sm8550/ayn/thor/"
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/thor/adspua.jsn" \
+    "${fw_base}/qcom/sm8550/ayn/thor/"
+
+  echo "  → Installing Thor battery manager config..."
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/thor/battmgr.jsn" \
+    "${fw_base}/qcom/sm8550/ayn/thor/"
+
+  # Install AYN common firmware (shared across Odin2/Thor)
+  echo "  → Installing AYN GPU firmware..."
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/a740_zap.mbn" \
+    "${fw_base}/qcom/sm8550/ayn/"
+
+  echo "  → Installing AYN CDSP firmware..."
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/cdsp.mbn" \
+    "${fw_base}/qcom/sm8550/ayn/"
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/ayn/cdsp_dtb.mbn" \
+    "${fw_base}/qcom/sm8550/ayn/"
+
+  # Install SM8550 platform firmware (GPU)
+  echo "  → Installing Adreno 740 GPU firmware..."
+  install -Dm644 "${rocknix_fw}/qcom/a740_sqe.fw" \
+    "${fw_base}/qcom/"
+  install -Dm644 "${rocknix_fw}/qcom/gmu_gen70200.bin" \
+    "${fw_base}/qcom/"
+
+  # Install audio topology
+  echo "  → Installing audio topology..."
+  install -Dm644 "${rocknix_fw}/qcom/sm8550/SM8550-APS-tplg.bin" \
+    "${fw_base}/qcom/sm8550/"
+
+  # Install VPU firmware
+  echo "  → Installing VPU firmware..."
+  install -dm755 "${fw_base}/qcom/vpu"
+  install -Dm644 "${rocknix_fw}/qcom/vpu/vpu30_p4.mbn" \
+    "${fw_base}/qcom/vpu/"
+
+  # Install WiFi firmware (WCN7850 - WiFi 7)
+  echo "  → Installing WCN7850 WiFi firmware..."
+  install -Dm644 "${rocknix_fw}/ath12k/WCN7850/hw2.0/amss.bin" \
+    "${fw_base}/ath12k/WCN7850/hw2.0/"
+  install -Dm644 "${rocknix_fw}/ath12k/WCN7850/hw2.0/board-2.bin" \
+    "${fw_base}/ath12k/WCN7850/hw2.0/"
+  install -Dm644 "${rocknix_fw}/ath12k/WCN7850/hw2.0/m3.bin" \
+    "${fw_base}/ath12k/WCN7850/hw2.0/"
+  install -Dm644 "${rocknix_fw}/ath12k/WCN7850/hw2.0/regdb.bin" \
+    "${fw_base}/ath12k/WCN7850/hw2.0/"
+
+  # Install Renesas USB firmware
+  echo "  → Installing Renesas USB firmware..."
+  install -Dm644 "${rocknix_fw}/renesas_usb_fw.mem" \
+    "${fw_base}/"
+
+  echo "Firmware installation complete!"
+  echo ""
+  echo "Installed firmware for:"
+  echo "  - ADSP (Audio DSP)"
+  echo "  - CDSP (Compute DSP)"
+  echo "  - Adreno 740 GPU"
+  echo "  - WCN7850 WiFi 7"
+  echo "  - AW88166 speaker amplifiers"
+  echo "  - VPU (Video Processing Unit)"
+  echo "  - Renesas USB controller"
+}
+
+# vim:set ts=8 sts=2 sw=2 et:

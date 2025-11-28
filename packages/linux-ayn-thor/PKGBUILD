@@ -1,0 +1,424 @@
+pkgbase=linux-ayn-thor
+pkgver=6.17.5
+pkgrel=1
+pkgdesc='Linux kernel for AYN Thor handheld gaming device (Snapdragon 8 Gen 2 / SM8550)'
+arch=('aarch64')
+url='https://kernel.org'
+license=('GPL2')
+install=linux-ayn-thor.install
+makedepends=(
+  'base-devel'
+  'bc'
+  'kmod'
+  'libelf'
+  'cpio'
+  'perl'
+  'tar'
+  'xz'
+  'dtc'
+  'python'
+  'pahole'
+  'git'
+)
+options=('!strip')
+
+# Vanilla kernel source
+_srcname=linux-${pkgver}
+source=(
+  "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${pkgver}.tar.xz"
+  config
+  linux-ayn-thor.preset
+  90-linux-ayn-thor.hook
+  ayn-thor-firmware  # mkinitcpio hook for firmware
+
+  # Arch Linux kernel patches
+  "https://github.com/archlinux/linux/releases/download/v${pkgver}-arch1/linux-v${pkgver}-arch1.patch.zst"
+
+  # Display & GPU patches (11 files)
+  "0001-msm-adreno-enable-A32.patch"
+  "0002-qcom-dispcc-sm8550-Fix-disp_cc_mdss_mdp_clk_src.patch"
+  "0003_drm-msm-dpu-Set-vsync-source-irrespective-of-mdp-.patch"
+  "0051-gpu-panel-add-Pocket-ACE-panel-driver.patch"
+  "0052-gpu-panel-add-Pocket-DMG-panel-driver.patch"
+  "0053-gpu-panel-add-Pocket-DS-lower-panel-driver.patch"
+  "0055_Synaptics-TD4328-LCD-panel.patch"
+  "0056_Xm-Plus-XM91080G-panel.patch"
+  "0057_Chipone-ICNA35XX-panel.patch"
+  "0057_DDIC-CH13726A-panel.patch"
+  "0070-drm-msm-remove-DRIVER_SYNCOBJ_TIMELINE.patch"
+
+  # Input device patches (5 files)
+  "0030-input-rmi4-add-reset-gpio.patch"
+  "0031_input--Add-driver-for-RSInput-Gamepad.patch"
+  "0053-add-hynitron-touchscreen.patch"
+  "0053-edt-ft5x06-add-no_regmap_bulk_read-option.patch"
+  "0059_AYN-Odin2-Mini--hynitron--cstxxx.patch"
+
+  # LED & backlight patches (4 files)
+  "0033_leds--Add-driver-for-HEROIC-HTR3212.patch"
+  "0054_sn3112-pwm-driver.patch"
+  "0058_AYN-Odin2-Mini--backlight.patch"
+  "0060-Add-Silergy-SY7758-backlight-driver.patch"
+
+  # Audio patches (2 files)
+  "0036_ASoC--qcom--sc8280xp-Add-support-for-Primary-I2S.patch"
+  "0047_ASoC--codecs--aw88166--AYN-Odin2-Specific-modifica.patch"
+
+  # Platform patches (4 files)
+  "0037_dt-bindings--phy--qcom,sc8280xp-qmp-usb43dp--Refer.patch"
+  "0038_phy--qcom--qmp-combo--store-DP-phy-power-state.patch"
+  "0039_phy--qcom--qmp-combo--introduce-QPHY_MODE.patch"
+  "0040_phy--qcom--qmp-combo--register-a-typec-mux-to-chan.patch"
+
+  # Storage patches (1 file)
+  "0042_mmc--sdhci-msm--Toggle-the-FIFO-write-clock-after-.patch"
+
+  # Power management patches (3 files)
+  "0050_pmk8550-pwm.patch"
+  "0061-regulator-add-sgm3804-i2c-regulator-for-panel-power-.patch"
+  "0062_rsinput--regulator.patch"
+
+  # Performance patches (5 files)
+  "0100-SM8550-Fix-L2-cache-for-CPU2-and-add-cache-sizes.patch"
+  "0101-SM8550-Add-DDR-LLCC-L3-CPU-bandwidth-scaling.patch"
+  "0120-20250728_konradybcio_gpu_cc_power_requirements_reality_check.patch"
+  "0122-interconnect__qcom__sm8550__Enable_QoS_configuration.patch"
+  "0154-dts-qcom-sm8550-add-opp-acd-level.patch"
+
+  # Device tree patches (12 files)
+  "0102-20240424_wuxilin123_ayn_odin_2_support.patch"
+  "0103_arm64--dts--qcom--sm8550--add-UART15.patch"
+  "0200_arm64--dts--qcom--Add-AYN-QCS8550-Common.patch"
+  "0201_arm64--dts--qcom--Add-AYN-Odin2.patch"
+  "0202_arm64--dts--qcom--Add-AYN-Odin2-Mini.patch"
+  "0203_arm64--dts--qcom--Add-AYN-Odin2-Portal.patch"
+  "0204_arm64--dts--qcom--Add-AYN-Thor.patch"
+  "0210_arm64--dts--qcom--Add-AYANEO-Pocket-Common.patch"
+  "0211_arm64--dts--qcom--Add-AYANEO-Pocket-Ace.patch"
+  "0212_arm64--dts--qcom--Add-AYANEO-Pocket-DMG.patch"
+  "0213_arm64--dts--qcom--Add-AYANEO-Pocket-EVO.patch"
+  "0214_arm64--dts--qcom--Add-AYANEO-Pocket-DS.patch"
+
+  # ROCKNIX-specific patches (3 files)
+  "0500-ROCKNIX-set-boot-fanspeed.patch"
+  "0501-ROCKNIX-fix-wifi-and-bt-mac.patch"
+  "0503-ROCKNIX-battery-name.patch"
+)
+
+sha256sums=('SKIP'  # linux-6.17.5.tar.xz
+            'SKIP'  # config
+            'SKIP'  # linux-ayn-thor.preset
+            'SKIP'  # 90-linux-ayn-thor.hook
+            'SKIP'  # ayn-thor-firmware (mkinitcpio hook)
+            'SKIP'  # linux-v6.17.5-arch1.patch.zst
+            'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP'  # display
+            'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP'  # input
+            'SKIP' 'SKIP' 'SKIP' 'SKIP'  # led
+            'SKIP' 'SKIP'  # audio
+            'SKIP' 'SKIP' 'SKIP' 'SKIP'  # platform
+            'SKIP'  # storage
+            'SKIP' 'SKIP' 'SKIP'  # power
+            'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP'  # performance
+            'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP'  # devicetree
+            'SKIP' 'SKIP' 'SKIP'  # rocknix
+)
+
+export KBUILD_BUILD_HOST=archlinux
+export KBUILD_BUILD_USER=$pkgbase
+export KBUILD_BUILD_TIMESTAMP="$(date -Ru${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EPOCH})"
+
+prepare() {
+  cd "${srcdir}/${_srcname}"
+
+  echo "Setting version..."
+  echo "-$pkgrel" > localversion.10-pkgrel
+  echo "${pkgbase#linux}" > localversion.20-pkgname
+  #scripts/setlocalversion
+
+  echo "Applying configuration..."
+  cp "${srcdir}/config" .config
+
+  echo "Applying patches..."
+
+  echo "  → Applying Arch Linux kernel patches"
+  patch -Np1 -i "${srcdir}/linux-v6.17.5-arch1.patch"
+
+  # Display patches
+  for patch in \
+    0001-msm-adreno-enable-A32.patch \
+    0002-qcom-dispcc-sm8550-Fix-disp_cc_mdss_mdp_clk_src.patch \
+    0003_drm-msm-dpu-Set-vsync-source-irrespective-of-mdp-.patch
+  do
+    echo "  → Applying display patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # Input patches
+  for patch in \
+    0030-input-rmi4-add-reset-gpio.patch \
+    0031_input--Add-driver-for-RSInput-Gamepad.patch
+  do
+    echo "  → Applying input patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # LED patches
+  for patch in \
+    0033_leds--Add-driver-for-HEROIC-HTR3212.patch
+  do
+    echo "  → Applying LED patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # Audio & Platform patches
+  for patch in \
+    0036_ASoC--qcom--sc8280xp-Add-support-for-Primary-I2S.patch \
+    0037_dt-bindings--phy--qcom,sc8280xp-qmp-usb43dp--Refer.patch \
+    0038_phy--qcom--qmp-combo--store-DP-phy-power-state.patch \
+    0039_phy--qcom--qmp-combo--introduce-QPHY_MODE.patch \
+    0040_phy--qcom--qmp-combo--register-a-typec-mux-to-chan.patch
+  do
+    echo "  → Applying audio/platform patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # Storage patches
+  for patch in \
+    0042_mmc--sdhci-msm--Toggle-the-FIFO-write-clock-after-.patch
+  do
+    echo "  → Applying storage patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # Audio codec patch
+  for patch in \
+    0047_ASoC--codecs--aw88166--AYN-Odin2-Specific-modifica.patch
+  do
+    echo "  → Applying audio codec patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # Power & backlight patches
+  for patch in \
+    0050_pmk8550-pwm.patch \
+    0051-gpu-panel-add-Pocket-ACE-panel-driver.patch \
+    0052-gpu-panel-add-Pocket-DMG-panel-driver.patch \
+    0053-add-hynitron-touchscreen.patch \
+    0053-edt-ft5x06-add-no_regmap_bulk_read-option.patch \
+    0053-gpu-panel-add-Pocket-DS-lower-panel-driver.patch \
+    0054_sn3112-pwm-driver.patch \
+    0055_Synaptics-TD4328-LCD-panel.patch \
+    0056_Xm-Plus-XM91080G-panel.patch \
+    0057_Chipone-ICNA35XX-panel.patch \
+    0057_DDIC-CH13726A-panel.patch \
+    0058_AYN-Odin2-Mini--backlight.patch \
+    0059_AYN-Odin2-Mini--hynitron--cstxxx.patch \
+    0060-Add-Silergy-SY7758-backlight-driver.patch \
+    0061-regulator-add-sgm3804-i2c-regulator-for-panel-power-.patch \
+    0062_rsinput--regulator.patch
+  do
+    echo "  → Applying panel/power patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # Display driver patches
+  for patch in \
+    0070-drm-msm-remove-DRIVER_SYNCOBJ_TIMELINE.patch
+  do
+    echo "  → Applying DRM patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # Performance patches
+  for patch in \
+    0100-SM8550-Fix-L2-cache-for-CPU2-and-add-cache-sizes.patch \
+    0101-SM8550-Add-DDR-LLCC-L3-CPU-bandwidth-scaling.patch \
+    0102-20240424_wuxilin123_ayn_odin_2_support.patch \
+    0103_arm64--dts--qcom--sm8550--add-UART15.patch
+  do
+    echo "  → Applying performance/platform patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # GPU clock patches
+  for patch in \
+    0120-20250728_konradybcio_gpu_cc_power_requirements_reality_check.patch \
+    0122-interconnect__qcom__sm8550__Enable_QoS_configuration.patch \
+    0154-dts-qcom-sm8550-add-opp-acd-level.patch
+  do
+    echo "  → Applying GPU/interconnect patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # Device tree patches
+  for patch in \
+    0200_arm64--dts--qcom--Add-AYN-QCS8550-Common.patch \
+    0201_arm64--dts--qcom--Add-AYN-Odin2.patch \
+    0202_arm64--dts--qcom--Add-AYN-Odin2-Mini.patch \
+    0203_arm64--dts--qcom--Add-AYN-Odin2-Portal.patch \
+    0204_arm64--dts--qcom--Add-AYN-Thor.patch \
+    0210_arm64--dts--qcom--Add-AYANEO-Pocket-Common.patch \
+    0211_arm64--dts--qcom--Add-AYANEO-Pocket-Ace.patch \
+    0212_arm64--dts--qcom--Add-AYANEO-Pocket-DMG.patch \
+    0213_arm64--dts--qcom--Add-AYANEO-Pocket-EVO.patch \
+    0214_arm64--dts--qcom--Add-AYANEO-Pocket-DS.patch
+  do
+    echo "  → Applying device tree patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  # ROCKNIX-specific patches (may still be useful on arch)
+  for patch in \
+    0500-ROCKNIX-set-boot-fanspeed.patch \
+    0501-ROCKNIX-fix-wifi-and-bt-mac.patch \
+    0503-ROCKNIX-battery-name.patch
+  do
+    echo "  → Applying ROCKNIX patch: $patch"
+    patch -Np1 -i "${srcdir}/$patch"
+  done
+
+  echo "Successfully applied patches"
+
+  # Prepare for building
+  make prepare
+
+  # Save kernel release string
+  make -s kernelrelease > version
+  echo "Prepared kernel version: $(cat version)"
+}
+
+build() {
+  cd "${srcdir}/${_srcname}"
+
+  # Native ARM64 build - no cross-compilation
+  unset CROSS_COMPILE
+  export ARCH=arm64
+
+  echo "Building kernel with $(nproc) parallel jobs..."
+  make -j$(nproc) Image modules dtbs
+}
+
+_package() {
+  pkgdesc="The Linux kernel and modules for AYN Thor"
+  depends=('coreutils' 'kmod' 'initramfs')
+  optdepends=(
+    'wireless-regdb: wireless regulatory database'
+    'firmware-ayn-thor: firmware files for AYN Thor (to be created)'
+  )
+  provides=("linux=${pkgver}" 'WIREGUARD-MODULE')
+  replaces=('virtualbox-guest-modules-arch' 'wireguard-arch')
+
+  cd "${srcdir}/${_srcname}"
+  local kernver="$(<version)"
+  local modulesdir="$pkgdir/usr/lib/modules/$kernver"
+
+  echo "Installing boot image..."
+  # Install kernel image
+  install -Dm644 arch/arm64/boot/Image "$modulesdir/vmlinuz"
+
+  # Install to /boot as well for bootloader
+  install -Dm644 arch/arm64/boot/Image "$pkgdir/boot/vmlinuz-${pkgbase}"
+
+  echo "Installing modules..."
+  make INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 modules_install
+
+  echo "Installing device trees..."
+  # Install all Qualcomm device trees (including Thor)
+  install -Dm644 -t "$pkgdir/boot/dtbs/qcom" arch/arm64/boot/dts/qcom/*.dtb
+
+  echo "Installing mkinitcpio preset..."
+  install -Dm644 "${srcdir}/linux-ayn-thor.preset" "$pkgdir/etc/mkinitcpio.d/linux-ayn-thor.preset"
+
+  echo "Installing mkinitcpio firmware hook..."
+  install -Dm644 "${srcdir}/ayn-thor-firmware" "$pkgdir/usr/lib/initcpio/install/ayn-thor-firmware"
+
+  echo "Installing pacman hooks..."
+  # Only install the mkinitcpio hook, not the depmod hook (depmod runs during build)
+  install -Dm644 "${srcdir}/90-linux-ayn-thor.hook" "$pkgdir/usr/share/libalpm/hooks/90-linux-ayn-thor.hook"
+
+  # Remove build and source links (they will be in the headers package)
+  rm -f "$modulesdir"/{source,build}
+}
+
+_package-headers() {
+  pkgdesc="Headers and scripts for building modules for AYN Thor kernel"
+  depends=('pahole')
+  provides=("linux-headers=${pkgver}")
+
+  cd "${srcdir}/${_srcname}"
+  local kernver="$(<version)"
+  local builddir="$pkgdir/usr/lib/modules/$kernver/build"
+
+  echo "Installing build files..."
+  install -Dt "$builddir" -m644 .config Makefile Module.symvers System.map \
+    localversion.* version vmlinux
+  install -Dt "$builddir/kernel" -m644 kernel/Makefile
+  install -Dt "$builddir/arch/arm64" -m644 arch/arm64/Makefile
+
+  cp -t "$builddir" -a scripts
+
+  cp -t "$builddir" -a include
+  cp -t "$builddir/arch/arm64" -a arch/arm64/include
+  install -Dt "$builddir/arch/arm64/kernel" -m644 arch/arm64/kernel/asm-offsets.s
+
+  install -Dt "$builddir/drivers/md" -m644 drivers/md/*.h
+  install -Dt "$builddir/net/mac80211" -m644 net/mac80211/*.h
+
+  install -Dt "$builddir/drivers/media/i2c" -m644 drivers/media/i2c/msp3400-driver.h
+  install -Dt "$builddir/drivers/media/usb/dvb-usb" -m644 drivers/media/usb/dvb-usb/*.h
+  install -Dt "$builddir/drivers/media/dvb-frontends" -m644 drivers/media/dvb-frontends/*.h
+  install -Dt "$builddir/drivers/media/tuners" -m644 drivers/media/tuners/*.h
+  install -Dt "$builddir/drivers/iio/common/hid-sensors" -m644 drivers/iio/common/hid-sensors/*.h
+
+  echo "Installing KConfig files..."
+  find . -name Kconfig\* -exec install -Dm644 {} "$builddir/{}" \;
+
+  echo "Removing unneeded architectures..."
+  local arch
+  for arch in "$builddir"/arch/*/; do
+    [[ $arch = */arm64/ ]] && continue
+    echo "  → Removing $(basename "$arch")"
+    rm -r "$arch"
+  done
+
+  echo "Removing documentation..."
+  rm -r "$builddir/Documentation"
+
+  echo "Removing broken symlinks..."
+  find -L "$builddir" -type l -printf 'Removing %P\n' -delete
+
+  echo "Removing loose objects..."
+  find "$builddir" -type f -name '*.o' -printf 'Removing %P\n' -delete
+
+  echo "Stripping build tools..."
+  local file
+  while read -rd '' file; do
+    case "$(file -Sib "$file")" in
+      application/x-sharedlib\;*)
+        strip -v $STRIP_SHARED "$file" ;;
+      application/x-archive\;*)
+        strip -v $STRIP_STATIC "$file" ;;
+      application/x-executable\;*)
+        strip -v $STRIP_BINARIES "$file" ;;
+      application/x-pie-executable\;*)
+        strip -v $STRIP_SHARED "$file" ;;
+    esac
+  done < <(find "$builddir" -type f -perm -u+x ! -name vmlinux -print0)
+
+  echo "Stripping vmlinux..."
+  strip -v $STRIP_STATIC "$builddir/vmlinux"
+
+  echo "Adding symlink..."
+  mkdir -p "$pkgdir/usr/src"
+  ln -sr "$builddir" "$pkgdir/usr/src/$pkgbase"
+}
+
+pkgname=("$pkgbase" "$pkgbase-headers")
+for _p in "${pkgname[@]}"; do
+  eval "package_$_p() {
+    $(declare -f "_package${_p#$pkgbase}")
+    _package${_p#$pkgbase}
+  }"
+done
+
+# vim:set ts=8 sts=2 sw=2 et:

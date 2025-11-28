@@ -1,0 +1,18 @@
+# mkinitcpio preset file for linux-ayn-thor
+
+ALL_config="/etc/mkinitcpio.conf"
+ALL_kver="/boot/vmlinuz-linux-ayn-thor"
+
+PRESETS=('default' 'fallback')
+
+#default_config="/etc/mkinitcpio.conf"
+default_image="/boot/initramfs-linux-ayn-thor.img"
+#default_uki="/efi/EFI/Linux/arch-linux-ayn-thor.efi"
+# Add ayn-thor-firmware hook to automatically include firmware files
+default_options="-A ayn-thor-firmware"
+
+#fallback_config="/etc/mkinitcpio.conf"
+fallback_image="/boot/initramfs-linux-ayn-thor-fallback.img"
+#fallback_uki="/efi/EFI/Linux/arch-linux-ayn-thor-fallback.efi"
+# Fallback: skip autodetect but include firmware hook
+fallback_options="-S autodetect -A ayn-thor-firmware"
